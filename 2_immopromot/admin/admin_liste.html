@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - ImmoPromot</title>
+    <link rel="icon" type="image/x-icon" href="../img/favicon.ico">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        /* Header / Navbar */
+        header {
+            background: white;
+            padding: 15px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: #c62828;
+        }
+
+        .btn-add {
+            background: #c62828;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #c62828;
+            box-shadow: 0 4px 12px rgba(255, 122, 0, 0.2);
+        }
+
+        /* Main Container */
+        .container {
+            padding: 40px 8%;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        /* Property Card */
+        .property-card {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: 0.3s;
+        }
+
+        .property-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .info h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+            color: #222;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-aktiv {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-verkauft {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .btn-status {
+            background: #f0f0f0;
+            color: #444;
+        }
+
+        .btn-status:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-delete {
+            background: #fff0f0;
+            color: #d32f2f;
+        }
+
+        .btn-delete:hover {
+            background: #d32f2f;
+            color: white;
+        }
+
+        #propertyList {
+            min-height: 200px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #888;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .property-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>ImmoPromot Admin</h2>
+        <a href="ajouter.html" class="btn-add">+ Ajouter un bien</a>
+    </header>
+
+    <div class="container">
+        <h1>Gestion des propriétés</h1>
+        <div id="propertyList" class="loading">Chargement des données...</div>
+    </div>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+        const supabaseUrl = "https://mfekbonjjzttlkbvanic.supabase.co";
+        const supabaseKey = "sb_publishable_Ecq_RJoqnlzAgoaf5pK_mw_dORnaNa5";
+        const supabase = createClient(supabaseUrl, supabaseKey);
+
+        async function loadProperties() {
+            const list = document.getElementById('propertyList');
+
+            const { data, error } = await supabase
+                .from('immoPromot')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                list.innerHTML = `<p style="color:red">Erreur lors du chargement : ${error.message}</p>`;
+                return;
+            }
+
+            if (data.length === 0) {
+                list.innerHTML = `<p class="loading">Aucun bien trouvé. Commencez par en ajouter un !</p>`;
+                return;
+            }
+
+            list.className = ""; // Remove loading class
+            list.innerHTML = data.map(p => {
+                const currentStatus = p.status || 'aktiv';
+                const isSold = currentStatus === 'verkauft';
+
+                return `
+                <div class="property-card">
+                    <div class="info">
+                        <h3>${p.title}</h3>
+                        <span class="status-badge status-${currentStatus}">
+                            ${isSold ? 'Vendu' : 'Actif'}
+                        </span>
+                        <small style="color:#888; margin-left:10px;">${p.ort || ''}</small>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-status" onclick="changeStatus('${p.id}', '${isSold ? 'aktiv' : 'verkauft'}')">
+                            ${isSold ? 'Réactiver' : 'Marquer vendu'}
+                        </button>
+                        <button class="btn-delete" onclick="deleteProp('${p.id}')">
+                            Supprimer
+                        </button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // Expose functions to window for onclick handlers
+        window.changeStatus = async (id, status) => {
+            const { error } = await supabase.from('immoPromot').update({ status }).eq('id', id);
+            if (error) alert("Erreur: " + error.message);
+            loadProperties();
+        };
+
+        window.deleteProp = async (id) => {
+            if (confirm('Voulez-vous vraiment supprimer cette propriété ? Cette action est irréversible.')) {
+                const { error } = await supabase.from('immoPromot').delete().eq('id', id);
+                if (error) alert("Erreur: " + error.message);
+                loadProperties();
+            }
+        };
+
+        // Initial load
+        loadProperties();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Détails - ImmoPromot</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+        :root {
+            --main: #c62828;
+            --main-light: #ffcdd2;
+            --bg-gray: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fff;
+            margin: 0;
+            padding-bottom: 50px;
+            color: #333;
+        }
+
+        /* Header-Back & Lang Switcher */
+        .back-nav {
+            padding: 15px 5%;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1000;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .back-btn {
+            color: #333;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        
+        .back-btn:hover {
+            color: var(--main);
+        }
+
+        /* Sprach-Switcher */
+        .lang-switcher {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .lang-btn {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #ccc;
+            transition: 0.3s;
+            padding: 0 5px;
+            font-weight: 600;
+        }
+
+        .lang-btn.active {
+            color: var(--main);
+        }
+
+        .lang-divider {
+            color: #ccc;
+            font-weight: 300;
+        }
+
+        .container {
+            padding: 20px 5%;
+        }
+
+        /* Galerie-Bereich */
+        .gallery-section {
+            margin-bottom: 30px;
+        }
+
+        /* Neu: Tags ÜBER dem Bild */
+        .tag-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: var(--main);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .gallery-wrapper {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            border-radius: 15px;
+            background: #eee;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumb-list {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .thumb-list img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            opacity: 0.6;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .thumb-list img:hover {
+            opacity: 0.9;
+        }
+
+        .thumb-list img.active {
+            opacity: 1;
+            border: 2px solid var(--main);
+        }
+
+        /* Neu: Text-Kiste (Content-Box) mit Hover-Effekt */
+        .content-box {
+            background: var(--bg-gray);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            transition: all 0.4s ease;
+            border: 1px solid #f0f0f0;
+        }
+        
+        /* Hover-Effekt: Kiste hebt sich leicht ab */
+        .content-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            background: #fff;
+            border-color: #eee;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            color: #111;
+            font-size: 1.8rem;
+            line-height: 1.3;
+        }
+
+        .meta-line {
+            display: flex;
+            gap: 15px;
+            color: #555;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            font-weight: 500;
+            flex-wrap: wrap;
+        }
+
+        .divider {
+            height: 1px;
+            background: #eee;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        .desc-title {
+            color: var(--main);
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .desc-text {
+            line-height: 1.8;
+            color: #444;
+            white-space: pre-line;
+            font-size: 0.95rem;
+        }
+
+        /* Desktop-Optimierung */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 900px;
+                margin: auto;
+                display: flex;
+                gap: 40px;
+                align-items: flex-start;
+            }
+            
+            .gallery-section {
+                flex: 1;
+                margin-bottom: 0;
+                position: sticky;
+                top: 100px;
+            }
+
+            .content-box {
+                flex: 1.2;
+            }
+
+            .gallery-wrapper {
+                height: 400px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="back-nav">
+        <a href="acheter_ou_louer.html" class="back-btn" data-i18n="btn_back">← Retour</a>
+        <div class="lang-switcher">
+            <button onclick="changeLanguage('fr')" id="lang-fr" class="lang-btn">FR</button>
+            <span class="lang-divider">|</span>
+            <button onclick="changeLanguage('de')" id="lang-de" class="lang-btn">DE</button>
+            <span class="lang-divider">|</span>
+            <button onclick="changeLanguage('en')" id="lang-en" class="lang-btn">EN</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="gallery-section">
+            <div class="tag-row" id="tags"></div>
+            
+            <div class="gallery-wrapper">
+                <img id="mainImage" class="main-image" src="" />
+            </div>
+            <div class="thumb-list" id="thumbnails"></div>
+        </div>
+
+        <div class="content-box">
+            <h1 id="title">Chargement...</h1>
+            <div class="meta-line">
+                <span id="type_text"></span>
+                <span style="color:#ccc;">|</span>
+                <span id="price" style="font-weight: 600; color: #111;"></span> €
+                <span style="color:#ccc;">|</span>
+                <span id="location"></span>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="desc-title" data-i18n="title_desc">Description</div>
+            <div class="desc-text" id="description"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+        const supabase = createClient('https://mfekbonjjzttlkbvanic.supabase.co', 'sb_publishable_Ecq_RJoqnlzAgoaf5pK_mw_dORnaNa5');
+
+        const id = new URLSearchParams(window.location.search).get('id');
+        // Falls keine Sprache im LocalStorage ist, nehmen wir Französisch als Standard
+        const currentLang = localStorage.getItem('selectedLanguage') || 'fr';
+
+        // Statische Übersetzungen
+        const translations = {
+            fr: { btn_back: "← Retour", title_desc: "Description", tag_vente: "A Vendre", tag_loc: "A Louer" },
+            de: { btn_back: "← Zurück", title_desc: "Beschreibung", tag_vente: "Zu Verkaufen", tag_loc: "Zu Vermieten" },
+            en: { btn_back: "← Back", title_desc: "Description", tag_vente: "For Sale", tag_loc: "For Rent" }
+        };
+
+        // Sprachwechsel-Funktion
+        window.changeLanguage = (lang) => {
+            localStorage.setItem('selectedLanguage', lang);
+            window.location.reload();
+        };
+
+        async function init() {
+            // Sprache auf statische Elemente anwenden
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+            
+            // Aktiven Sprach-Button hervorheben
+            const activeLangBtn = document.getElementById(`lang-${currentLang}`);
+            if (activeLangBtn) activeLangBtn.classList.add('active');
+
+            // Daten von Supabase laden
+            const { data: p } = await supabase.from('immoPromot').select('*').eq('id', id).single();
+            if (!p) return;
+
+            // Dynamische Sprachwahl für Titel und Beschreibung
+            // Logik: Nimm title_de falls gewählt und vorhanden, sonst Standard p.title
+            const displayTitle = (currentLang === 'de') ? (p.title_de || p.title) :
+                (currentLang === 'en') ? (p.title_en || p.title) : p.title;
+
+            const displayDesc = (currentLang === 'de') ? (p.beschreibung_de || p.beschreibung) :
+                (currentLang === 'en') ? (p.beschreibung_en || p.beschreibung) : p.beschreibung;
+
+            // Daten in HTML einfügen
+            document.getElementById('title').textContent = displayTitle;
+            document.getElementById('description').textContent = displayDesc;
+
+            // Preis formatieren (z.B. 980.000)
+            const formattedPrice = p.preis ? p.preis.toLocaleString('de-DE') : '...';
+            document.getElementById('price').textContent = formattedPrice;
+            document.getElementById('location').textContent = p.ort;
+            
+            // Typ-Text übersetzen (Acheter/Louer)
+            const typeText = p.type === 'louer' ? translations[currentLang].tag_loc : translations[currentLang].tag_vente;
+            document.getElementById('type_text').textContent = typeText;
+
+            // Tags ÜBER dem Bild generieren
+            const tagsHtml = `<span class="tag">${typeText}</span><span class="tag">${p.ort}</span>`;
+            document.getElementById('tags').innerHTML = tagsHtml;
+
+            // Galerie-Logik
+            let images = Array.isArray(p.bilder) ? p.bilder : [];
+            if (images.length > 0) {
+                // Hauptbild setzen
+                document.getElementById('mainImage').src = images[0];
+                
+                // Thumbnails generieren
+                images.forEach((src, i) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = `Photo ${i+1}`;
+                    if (i === 0) img.classList.add('active');
+                    
+                    img.onclick = () => {
+                        // Hauptbild wechseln
+                        document.getElementById('mainImage').src = src;
+                        // Aktives Thumbnail markieren
+                        document.querySelectorAll('.thumb-list img').forEach(t => t.classList.remove('active'));
+                        img.classList.add('active');
+                    };
+                    document.getElementById('thumbnails').appendChild(img);
+                });
+            } else {
+                // Platzhalter falls keine Bilder vorhanden sind
+                document.getElementById('mainImage').src = '../img/no-image.png';
+                document.getElementById('mainImage').style.objectFit = 'contain';
+                document.getElementById('thumbnails').style.display = 'none';
+            }
+        }
+        
+        init();
+    </script>
+</body>
+
+</html>
